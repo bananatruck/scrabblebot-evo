@@ -5,9 +5,11 @@
 Nijello's 48 strategy weights came out of about 17 million simulated matches on one NVIDIA DGX Spark.
 The repo also holds statistical profiles of 53 bots from the live server, fitted from public match data, to test it against.
 
-![The viewer: Nijello and five opponents near the end of a simulated match](docs/viewer.png)
+**[Replay a simulated match in your browser](https://bananatruck.github.io/scrabblebot-evo/)**
 
-*The viewer playing one simulated match with the weights that went live.*
+![The replay: auction 24 of 68, Nijello spells SHIVERY for 48 points](docs/replay.png)
+
+*The page replaying one exported simulator match. Opponents named after real bots are models of them.*
 
 ## Results
 
@@ -91,6 +93,10 @@ BOT_NAME=<your bot> BOT_TOKEN=<token> PARAMS=../params/nijello-live.json ./run.s
 
 After the first connection the client stores the token in `live/.token-<name>` (git-ignored), so later starts can drop `BOT_TOKEN`.
 
+The local viewer:
+
+![The viewer: Nijello and five opponents near the end of a simulated match](docs/viewer.png)
+
 ## Repository map
 
 | Path | What it is |
@@ -104,6 +110,7 @@ After the first connection the client stores the token in `live/.token-<name>` (
 | `src/train.ts`, `src/cmaes.ts`, `src/tables.ts`, `src/worker.ts` | The evolution |
 | `src/field.ts`, `src/profile.ts`, `src/tobit.ts`, `src/calibrate.ts` | Measuring the live field |
 | `src/dashboard.ts`, `src/monitor.ts`, `src/latency.ts` | Terminal dashboard and live monitor |
+| `site/` | The static page on GitHub Pages, with `match.json` from `node viewer/server.ts --json` |
 | `live/` | SpacetimeDB client for the real arena |
 | `viewer/` | Web viewer: simulated matches, and the live record when the arena is up |
 | `ops/` | Recovery and release scripts |
@@ -111,6 +118,8 @@ After the first connection the client stores the token in `live/.token-<name>` (
 | `docs/` | Architecture, training, profiling, operations |
 
 ## Credits
+
+This repo has no licence file, so no permission to reuse the code is given.
 
 Game, server and dictionary: [clockworklabs/scrabblebot](https://github.com/clockworklabs/scrabblebot) (MIT), built on SpacetimeDB.
 Built at Cal Hacks 13.0.
