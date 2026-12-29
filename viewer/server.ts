@@ -3,18 +3,19 @@
 // at watching speed over Server-Sent Events. It only reads the training
 // project (code, data, run files) and never writes to it.
 //
-//   nice -n 19 node server.ts --host <host> --port 8090 --run ../scrabblebot-evo/runs/main
+//   node viewer/server.ts --host <host> --port 8090 --run runs/main
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
-import { Dictionary, type Rack, rackToString } from "../scrabblebot-evo/src/dict.ts";
-import { type Action, type Bot, playMatch, type View } from "../scrabblebot-evo/src/game.ts";
-import { loadMarket, type MarketBids, MarketBot, SERVER_SIMS, SimBot, StarterBot, TopBot } from "../scrabblebot-evo/src/opponents.ts";
-import { Rng } from "../scrabblebot-evo/src/rng.ts";
-import { type AuctionType, LOBBY_MAX_SIZE } from "../scrabblebot-evo/src/rules.ts";
-import { decode, EvoBot, jsonToX } from "../scrabblebot-evo/src/strategy.ts";
-import { latencyStats, peakAge } from "../scrabblebot-evo/src/latency.ts";
+import { Dictionary, type Rack, rackToString } from "../src/dict.ts";
+import { type Action, type Bot, playMatch, type View } from "../src/game.ts";
+import { loadMarket, type MarketBids, MarketBot, ProfileBot, SERVER_SIMS, SimBot, StarterBot, TopBot } from "../src/opponents.ts";
+import { Rng } from "../src/rng.ts";
+import { type AuctionType, LOBBY_MAX_SIZE } from "../src/rules.ts";
+import { profiledBots } from "../src/tables.ts";
+import { decode, EvoBot, jsonToX } from "../src/strategy.ts";
+import { latencyStats, peakAge } from "../src/latency.ts";
 
 function arg(name: string, def: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -22,7 +23,7 @@ function arg(name: string, def: string): string {
 }
 const HOST = arg("host", "127.0.0.1");
 const PORT = Number(arg("port", "8090"));
-const EVO = fileURLToPath(new URL("../scrabblebot-evo/", import.meta.url));
+const EVO = fileURLToPath(new URL("../", import.meta.url));
 const RUN = arg("run", `${EVO}runs/main`);
 // 1 = normal pace; 2 = twice as fast.
 const SPEED = Math.max(0.1, Number(arg("speed", "1")));
@@ -199,7 +200,8 @@ function readJson(path: string): any {
 }
 
 function currentBest(): { gen: number; x: Float64Array; trained: boolean } {
-  const best = readJson(`${RUN}/best.json`);
+  // Without a training run, play the weights that went live.
+  const best = readJson(`${RUN}/best.json`) ?? readJson(`${EVO}params/nijello-live.json`);
   if (!best?.params) return { gen: 0, x: new Float64Array(0), trained: false };
   return { gen: Number(best.gen) || 0, x: jsonToX(best.params), trained: true };
 }
@@ -227,6 +229,10 @@ function newMatch(): Match {
   };
   const topLeft = [...(market?.top ?? [])];
   rng.shuffle(topLeft);
+  // Without data/field.json (the arena has closed), those seats go to the
+  // bots profiled in data/profiles.json.
+  const profLeft = market ? [] : [...profiledBots()];
+  rng.shuffle(profLeft);
   for (let k = 0; k < n - 1; k++) {
     const r = rng.float();
     if (market && topLeft.length && r < 0.5) {
@@ -241,6 +247,10 @@ function newMatch(): Match {
     } else if (market && r < 0.7) {
       bots.push(new MarketBot(market, seed + 104729 * (k + 1)));
       players.push({ name: label("Field model"), kind: "field", detail: "bids like the average real bot" });
+    } else if (!market && profLeft.length && r < 0.7) {
+      const p = profLeft.pop()!;
+      bots.push(new ProfileBot(p, seed + 130363 * (k + 1)));
+      players.push({ name: p.name, kind: "top", detail: "model of a real bot, from its public bids" });
     } else if (r < 0.82) {
       const strat = SERVER_SIMS[rng.int(0, SERVER_SIMS.length - 1)]!;
       bots.push(new SimBot(strat, seed + 7919 * (k + 1)));
@@ -682,6 +692,12 @@ const server = createServer((req, res) => {
   }
   res.writeHead(404).end("not found");
 });
+
+// --json: play one match, print every step as JSON and exit (no server).
+if (process.argv.includes("--json")) {
+  writeFileSync(1, JSON.stringify(newMatch()));
+  process.exit(0);
+}
 
 // --dry: play one match, print a summary and exit (no server).
 if (process.argv.includes("--dry")) {

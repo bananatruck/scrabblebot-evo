@@ -2,13 +2,19 @@
 
 **Nijello**, an evolved bot for the [Cal Hacks 13.0 ScrabbleBot](https://scrabblebot.spacetimedb.com/) arena: sealed-bid letter auctions where six bots bid coins for tiles and race to spell high-scoring words.
 
-Nijello's 48 strategy weights were evolved over about 17 million simulated matches on one NVIDIA DGX Spark.
-It trains against statistical profiles of every competitive bot on the live server, fitted from public match data.
-New strategies reach the live bot only after they beat it on replays of its own real matches.
+Nijello's 48 strategy weights came out of about 17 million simulated matches on one NVIDIA DGX Spark.
+The repo also holds statistical profiles of 53 bots from the live server, fitted from public match data, to test it against.
+
+![The viewer: Nijello and five opponents near the end of a simulated match](docs/viewer.png)
+
+*The viewer playing one simulated match with the weights that went live.*
 
 ## Results
 
-Live arena, October 24, 2026, among 57 bots with 3+ matches:
+### In the live arena
+
+Read from the arena's public tables on October 24, 2026, among 57 bots with 3+ matches.
+The arena's server has been paused since the event, so these numbers can no longer be looked up.
 
 | | |
 |---|---|
@@ -17,6 +23,22 @@ Live arena, October 24, 2026, among 57 bots with 3+ matches:
 | Win rate | **34%** (a random seat at a 6-bot table wins 17%) |
 | Average place | 2.58 |
 | Decision time | 0.2 ms median, 1.6 ms at the 99th percentile, in a 1,000 ms auction |
+
+### In the simulator, which you can re-run
+
+`node src/bench.ts params/nijello-live.json 1000`, run on December 29, 2026:
+
+| Opponents | Nijello wins |
+|---|---|
+| 5 of the 53 profiled live bots, drawn at random | 73.3% |
+| 5 server sims | 100% |
+| 5 starter kits | 100% |
+| 5 copies of itself with untrained weights | 100% |
+
+73% in the simulator against 34% in the arena is the gap that matters.
+The profiles bid like the real bots but play words worse, so the simulator still flatters Nijello.
+
+### Against the runner-up
 
 Over their last ~75 matches each, Nijello and Chinese Dante (2nd on the leaderboard) were dead even: 34% vs 32% wins, average place 2.57 vs 2.55.
 
@@ -30,35 +52,37 @@ Details: [docs/PROFILING.md](docs/PROFILING.md).
 
 **Evolution at scale.**
 CMA-ES with common random numbers, a hall of fame of past champions, and peaks that must be confirmed on 3,000 fresh matches.
-An anagram-signature trie made a full match take 1-3 ms, which is what made 17 million training matches fit in one night.
+An anagram-signature trie keeps the dictionary search fast enough for roughly 1,000 matches a second on 16-19 worker threads, which is what made 17 million training matches fit in one night.
 Details: [docs/TRAINING.md](docs/TRAINING.md).
 
 **Look-ahead in the endgame.**
 The evolved policy decides in 0.2 ms and then has most of a second to spare.
 In the last 12 auctions Nijello bids at once, then plays the rest of the match out hundreds of times against the actual opponents' profiles and replaces its bid when a candidate is clearly better.
-On replays of 67 real matches it raised the win rate from 63.4% to 69.8% (placing score +0.023 +- 0.006).
+In simulated replays of 67 real matches it raised the win rate from 63.4% to 69.8% (placing score +0.023 +- 0.006).
+Those are simulator win rates, not arena ones.
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **A release gate.**
-Training proposes; real matches decide.
+Added during the event, after the first weights were already live.
 `ops/release.sh` replays our live matches with the current and the candidate parameters on identical tables, and swaps the live bot's parameters only on a win by more than two standard errors, at a match boundary.
+The first three candidates it saw were held back.
 Details: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Quick start
 
-Requires Node 24 (TypeScript runs directly, no build step).
+Requires Node 22.18 or later (TypeScript runs directly, no build step). The event ran on Node 24.
 
 ```bash
 scripts/fetch-wordlist.sh      # official 172,820-word dictionary, checksum-verified
 npm test                       # dictionary, strategy and regression tests
-node src/bench.ts              # benchmark the default strategy
-node src/field.ts              # pull the live leaderboard and field data
-node src/profile.ts            # profile every live bot
+node src/bench.ts params/nijello-live.json   # benchmark the weights that went live
+node viewer/server.ts          # watch matches at http://127.0.0.1:8090
 node src/train.ts --hours 1 --out runs/try
 node src/dashboard.ts --run runs/try
 ```
 
-Play live (needs a bot token from the arena's Team page):
+These need the arena's server, which was paused when last checked on December 29, 2026: `src/field.ts`, `src/profile.ts`, `ops/release.sh`, `viewer/fetch-top.ts` and the live client.
+If it comes back, playing live takes a bot token from the arena's Team page:
 
 ```bash
 cd live && npm install
@@ -81,7 +105,7 @@ After the first connection the client stores the token in `live/.token-<name>` (
 | `src/field.ts`, `src/profile.ts`, `src/tobit.ts`, `src/calibrate.ts` | Measuring the live field |
 | `src/dashboard.ts`, `src/monitor.ts`, `src/latency.ts` | Terminal dashboard and live monitor |
 | `live/` | SpacetimeDB client for the real arena |
-| `viewer/` | Web viewer: showcase matches and the live record |
+| `viewer/` | Web viewer: simulated matches, and the live record when the arena is up |
 | `ops/` | Recovery and release scripts |
 | `params/nijello-live.json` | The parameters Nijello plays live |
 | `docs/` | Architecture, training, profiling, operations |

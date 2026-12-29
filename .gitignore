@@ -10,3 +10,4 @@ data/field.json
 data/field.prev.json
 data/live.json
 *.tmp
+viewer/data/

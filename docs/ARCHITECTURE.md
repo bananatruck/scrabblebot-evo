@@ -24,7 +24,7 @@ src/planner.ts   PlannerBot: endgame look-ahead over candidate bids, ~450 ms per
         +---------------+----------------+
         |                                |
 src/game.ts  simulator             live/bot.ts  SpacetimeDB client
-  (1-3 ms per match)                 (0.2 ms median per decision)
+                                     (0.2 ms median per decision)
         |
 src/opponents.ts + src/tables.ts   who Nijello trains against
         |
@@ -62,8 +62,8 @@ It went live at 04:49 on October 24.
 ## Dictionary (`src/dict.ts`)
 
 Each word is stored under its sorted letters (its anagram signature) in a first-child/next-sibling trie.
-Finding the best word for a rack is a walk that only follows letters the rack holds, so a full simulated match takes 1-3 ms instead of the 65 ms a scan took.
-That speedup is what made 17 million training games affordable.
+Finding the best word for a rack is a walk that only follows letters the rack holds, instead of scanning all 172,820 words.
+A match between untrained bots takes 2-3 ms. With the live weights it takes 36-86 ms on a shared 2-core machine, because Nijello hoards tiles and large racks have far more words in them.
 
 ## Simulator (`src/game.ts`)
 

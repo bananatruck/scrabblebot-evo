@@ -7,7 +7,7 @@ import { type Bot, playMatch } from "./game.ts";
 import { SERVER_SIMS, SimBot, StarterBot } from "./opponents.ts";
 import { Rng } from "./rng.ts";
 import { decode, EvoBot, jsonToX } from "./strategy.ts";
-import { placeFraction } from "./tables.ts";
+import { makeOpp, placeFraction, profiledBots } from "./tables.ts";
 
 const dict = Dictionary.load(new URL("../data/wordlist.txt", import.meta.url).pathname);
 const file = process.argv[2];
@@ -22,6 +22,15 @@ const sims = (rng: Rng, seed: number, k: number): Bot[] => {
   return order.slice(0, k).map((i, j) => new SimBot(SERVER_SIMS[i]!, seed + 31 * j));
 };
 const fields: Field[] = [
+  {
+    // Seats are drawn from every live bot profiled in data/profiles.json.
+    name: "vs 5 profiled live bots",
+    make: (r) => {
+      const names = profiledBots().map((p) => p.name);
+      r.shuffle(names);
+      return names.slice(0, 5).map((name, k) => makeOpp({ kind: "prof", name }, [], r.u32(), k));
+    },
+  },
   { name: "vs 5 server sims (lobby)", make: (r, s) => sims(r, s, 5) },
   { name: "vs 5 starter bots", make: () => Array.from({ length: 5 }, () => new StarterBot()) },
   {

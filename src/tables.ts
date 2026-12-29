@@ -67,6 +67,11 @@ export function reloadField(): void {
   }
 }
 
+// The profiled live bots, strongest average score first.
+export function profiledBots(): readonly BidProfile[] {
+  return profiles;
+}
+
 export function topCount(): number {
   return market?.top?.length ?? 0;
 }

@@ -7,11 +7,11 @@
 // the bots, not the bots themselves.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import type { Dictionary, Rack } from "../scrabblebot-evo/src/dict.ts";
-import { type Action, type Bot, playMatch, type View } from "../scrabblebot-evo/src/game.ts";
-import { Rng } from "../scrabblebot-evo/src/rng.ts";
-import { FACE } from "../scrabblebot-evo/src/rules.ts";
-import { decode, EvoBot } from "../scrabblebot-evo/src/strategy.ts";
+import type { Dictionary, Rack } from "../src/dict.ts";
+import { type Action, type Bot, playMatch, type View } from "../src/game.ts";
+import { Rng } from "../src/rng.ts";
+import { FACE } from "../src/rules.ts";
+import { decode, EvoBot } from "../src/strategy.ts";
 
 export interface TopProfile {
   id: number;

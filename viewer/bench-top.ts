@@ -5,13 +5,13 @@
 //   nice -n 19 node bench-top.ts [games]
 
 import { readFileSync } from "node:fs";
-import { Dictionary } from "../scrabblebot-evo/src/dict.ts";
-import { type Bot, playMatch } from "../scrabblebot-evo/src/game.ts";
-import { Rng } from "../scrabblebot-evo/src/rng.ts";
-import { decode, EvoBot, jsonToX } from "../scrabblebot-evo/src/strategy.ts";
+import { Dictionary } from "../src/dict.ts";
+import { type Bot, playMatch } from "../src/game.ts";
+import { Rng } from "../src/rng.ts";
+import { decode, EvoBot, jsonToX } from "../src/strategy.ts";
 import { calibrate, loadTop, pooledBids, simulate, TopBot } from "./topbots.ts";
 
-const EVO = new URL("../scrabblebot-evo/", import.meta.url).pathname;
+const EVO = new URL("../", import.meta.url).pathname;
 const GAMES = Number(process.argv[2] ?? 600);
 const dict = Dictionary.load(`${EVO}data/wordlist.txt`);
 const data = loadTop(new URL("./data/topbots.json", import.meta.url).pathname);
