@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Nijello: a letter-auction bot evolved over 17 million matches</title>
+<meta name="description" content="A bot for the Cal Hacks ScrabbleBot letter auction, tuned with CMA-ES in TypeScript. 73.3% wins in simulation, 34% live. Replay a simulated match.">
+<link rel="canonical" href="https://bananatruck.github.io/scrabblebot-evo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nijello: a letter-auction bot, simulator against reality">
+<meta property="og:description" content="73.3% wins in the simulator, 34% in the live arena. Replay a match and see why the two differ.">
+<meta property="og:url" content="https://bananatruck.github.io/scrabblebot-evo/">
+<meta property="og:image" content="https://bananatruck.github.io/scrabblebot-evo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nijello wins 73.3% of matches in the simulator and 34% in the live arena. A random seat wins 17%.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nijello: a letter-auction bot, simulator against reality">
+<meta name="twitter:description" content="73.3% wins in the simulator, 34% in the live arena. Replay a match and see why the two differ.">
+<meta name="twitter:image" content="https://bananatruck.github.io/scrabblebot-evo/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Nijello (scrabblebot-evo)","url":"https://bananatruck.github.io/scrabblebot-evo/","description":"An evolved bot for a sealed-bid letter auction game, with its simulator and opponent profiles, written in TypeScript.","applicationCategory":"GameApplication","operatingSystem":"Node.js 22.18 or later","author":{"@type":"Person","name":"Keshav Jindal","url":"https://github.com/bananatruck"}}
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body>
+<a class="skip" href="#replay">Skip to the match</a>
+<header class="floor">
+  <div class="wrap hero">
+    <div>
+      <h1>Nijello bids for letters and spells words with them</h1>
+      <p>A bot for the Cal Hacks 13.0 ScrabbleBot arena. Its strategy was evolved over about 17 million simulated matches. The simulator thought much more of it than real opponents did.</p>
+      <div class="actions">
+        <a class="go" href="#replay">Watch a match</a>
+        <a href="https://github.com/bananatruck/scrabblebot-evo">Read the code on GitHub</a>
+      </div>
+    </div>
+    <figure class="gap" aria-label="Nijello's win rate at a six-bot table">
+      <div class="bars">
+        <div class="bar sim"><b>73.3%</b></div>
+        <div class="bar live"><b>34%</b></div>
+        <div class="chance" aria-hidden="true"></div>
+      </div>
+      <div class="keys">
+        <span><strong>In the simulator</strong>1,000 matches against 5 profiled bots drawn at random. Re-run December 29, 2026.</span>
+        <span><strong>In the live arena</strong>99 matches, recorded during the event on October 24, 2026.</span>
+      </div>
+      <p>Dashed line: a random seat at a six-bot table wins 17%.</p>
+    </figure>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="replay" aria-labelledby="h-replay">
+  <h2 id="h-replay">Replay one simulated match</h2>
+  <p>This is the simulator's own export of one match with the weights that went live, against models of real bots and two server filler bots. The end-of-game look-ahead described below is not in it. The seed was random and this was the first export, not one picked for the result.</p>
+  <div id="player">
+    <div class="desk">
+    <div class="block">
+      <div class="tag" aria-hidden="true"><span id="lot">?</span></div>
+      <div>
+        <p id="round">68 auctions</p>
+        <p id="line" aria-live="polite">The replay needs JavaScript. The result is in the table below.</p>
+      </div>
+    </div>
+    <p id="failed" role="alert" hidden>The match file did not load. Reload the page, or read <a href="match.json">match.json</a> directly.</p>
+    <div class="controls">
+      <div class="buttons">
+        <button type="button" id="prev">Previous auction</button>
+        <button type="button" id="back">Step back</button>
+        <button type="button" id="play">Play</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="next">Next auction</button>
+      </div>
+      <div class="scrubline">
+        <input type="range" id="scrub" min="0" value="0" aria-label="Position in the match">
+        <label>Speed <select id="speed"><option value="1">1 step a second</option><option value="3" selected>3 steps a second</option><option value="8">8 steps a second</option></select></label>
+      </div>
+    </div>
+    </div>
+    <ul id="seats" aria-label="The six bots"></ul>
+  </div>
+  <div class="standings scroll">
+    <table>
+      <caption>How this match ended. Most points wins; leftover coins count for nothing.</caption>
+      <thead><tr><th scope="col">Place</th><th scope="col">Bot</th><th scope="col">Points</th><th scope="col">Coins left</th></tr></thead>
+      <tbody>
+<tr data-seat="4"><td>1</td><th scope="row">Nijello</th><td>172</td><td>5</td></tr>
+<tr data-seat="1"><td>2</td><th scope="row">Ally</th><td>129</td><td>45</td></tr>
+<tr data-seat="2"><td>3</td><th scope="row">mexicanpepper</th><td>78</td><td>55</td></tr>
+<tr data-seat="5"><td>4</td><th scope="row">TileShark</th><td>48</td><td>89</td></tr>
+<tr data-seat="0"><td>5</td><th scope="row">Sim ValueBidder</th><td>16</td><td>115</td></tr>
+<tr data-seat="3"><td>6</td><th scope="row">Sim ValueBidder 2</th><td>0</td><td>100</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">One match proves little. Opponents named after real bots are statistical models built from their public bids, not those bots.</p>
+</section>
+
+<section class="split" aria-labelledby="h-gap">
+  <h2 id="h-gap">The simulator said 99%. The arena said 31%.</h2>
+  <div>
+  <p>The first opponent models only copied what a few top bots had paid before, and the simulator rated Nijello far above its live record. So every competitive bot got its own fitted bid function, and Nijello's 42 real matches were replayed against them. That first fit still said 99%. It was then calibrated until prices and top bids matched the live record.</p>
+  <div class="scroll replays">
+    <table>
+      <caption>Replays of 42 real matches. Recorded during the event, not re-run.</caption>
+      <thead><tr><th scope="col"></th><th scope="col" class="l">Live</th><th scope="col" class="s">First profiles</th><th scope="col" class="s">Calibrated profiles</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nijello wins the match</th><td class="l">31%</td><td class="s">99%</td><td class="s">67%</td></tr>
+        <tr><th scope="row">Letters Nijello gets per match</th><td class="l">13.0</td><td class="s">25.9</td><td class="s">15.7</td></tr>
+        <tr><th scope="row">Median winning bid, mid-game</th><td class="l">14</td><td class="s">14</td><td class="s">15</td></tr>
+        <tr><th scope="row">Median price paid, mid-game</th><td class="l">11</td><td class="s">9</td><td class="s">11</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The gap that remains is word play. The models bid like the real bots but use Nijello's own word logic, and score about 8 points less than the real ones. So the simulator still flatters the bot.</p>
+  <p><a href="https://github.com/bananatruck/scrabblebot-evo/blob/main/docs/PROFILING.md">How the profiles were fitted and checked</a></p>
+  </div>
+</section>
+
+<section class="split" aria-labelledby="h-how">
+  <h2 id="h-how">How it plays</h2>
+  <div>
+  <p>Six bots start with 5 hidden letters and 100 coins. The other 68 letters are sold one at a time in one-second sealed-bid auctions, and the winner pays the second-highest bid. A word pays its letter values times a length bonus, up to 3x at seven letters, into both score and coins. There is no board.</p>
+  <ul class="steps">
+    <li><h3>It prices each letter</h3><p>48 weights turn what a letter adds to its rack and best words into a bid.</p></li>
+    <li><h3>The weights were evolved</h3><p>CMA-ES, with every candidate in a generation playing the same tables, and a league of past champions so it does not forget how to beat them. Run on one NVIDIA DGX Spark.</p></li>
+    <li><h3>It looks ahead at the end</h3><p>In the last 12 auctions it plays the rest of the match out against the opponents' profiles. In simulated replays of 67 real matches this raised wins from 63.4% to 69.8%.</p></li>
+    <li><h3>New weights must pass a gate</h3><p>Added during the event. A candidate replaces the live weights only if it wins replays of real matches by more than two standard errors.</p></li>
+  </ul>
+  <p class="after">53 bots from the live server are profiled in the repo, fitted with censored regression because a losing bid is never shown.</p>
+  </div>
+</section>
+
+<section class="split" aria-labelledby="h-limits">
+  <h2 id="h-limits">What this cannot tell you</h2>
+  <div>
+  <ul class="plain">
+    <li>The arena's server is paused, so nothing plays live and the live figures can no longer be looked up. At its peak Nijello was 4th of 57 bots, as recorded during the event.</li>
+    <li>The live match logs are not in the repo.</li>
+    <li>The 73.3% is against models, which play words worse than the bots they copy. It is not a win rate against those bots.</li>
+    <li>The repo has no licence. You can read the code on GitHub, but no permission to reuse it is given.</li>
+  </ul>
+  </div>
+</section>
+
+<section class="split" aria-labelledby="h-run">
+  <h2 id="h-run">Run it yourself</h2>
+  <div>
+  <p>Needs Node 22.18 or later. No packages to install and no build step.</p>
+  <pre tabindex="0"><code>git clone https://github.com/bananatruck/scrabblebot-evo
+cd scrabblebot-evo
+scripts/fetch-wordlist.sh
+node src/bench.ts params/nijello-live.json 1000
+node viewer/server.ts</code></pre>
+  <p>The last command starts the viewer at <code>http://127.0.0.1:8090</code>.</p>
+  </div>
+</section>
+
+<section class="split" aria-labelledby="h-faq">
+  <h2 id="h-faq">Questions</h2>
+  <div>
+  <dl>
+    <dt>Is this an AI that plays the board game?</dt>
+    <dd>No. ScrabbleBot is an auction for letters. There is no board, and Nijello is a weighted scoring rule with a dictionary search, not a language model.</dd>
+    <dt>Can I watch it play live?</dt>
+    <dd>Not now. The arena was run for the event and its server is paused.</dd>
+    <dt>Who made the game?</dt>
+    <dd>The server, rules and dictionary are <a href="https://github.com/clockworklabs/scrabblebot">clockworklabs/scrabblebot</a> (MIT), built on SpacetimeDB.</dd>
+  </dl>
+  </div>
+</section>
+</main>
+
+<footer class="floor">
+  <div class="wrap">
+    <p><a href="https://github.com/bananatruck/scrabblebot-evo">Source on GitHub</a></p>
+    <p><a href="privacy.html">Privacy</a>. This site sets no cookies.</p>
+    <p>Built at Cal Hacks 13.0 by Keshav Jindal. SCRABBLE is a trademark of its owners. This project is not affiliated with them.</p>
+  </div>
+</footer>
+</body>
+</html>
